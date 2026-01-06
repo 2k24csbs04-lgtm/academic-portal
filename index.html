@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Portal - Student Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: #764ba2;
+            box-shadow: 0 4px 12px rgba(118, 75, 162, 0.4);
+        }
+
+        .search-content {
+            display: none;
+        }
+
+        .search-content.active {
+            display: block;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-box button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .search-box button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .result-section {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .student-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .student-info h2 {
+            margin-bottom: 10px;
+        }
+
+        .student-info p {
+            font-size: 1.1em;
+            margin: 5px 0;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .result-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .result-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .pass {
+            color: #10b981;
+            font-weight: 600;
+        }
+
+        .fail {
+            color: #ef4444;
+            font-weight: 600;
+        }
+
+        .gpa-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .gpa-card {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .gpa-card h3 {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .gpa-card .value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-size: 1.2em;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .search-tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .result-table {
+                font-size: 0.9em;
+            }
+
+            .result-table th,
+            .result-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Academic Portal</h1>
+            <p>Student Results & Performance Management System</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-tabs">
+                <button class="tab-btn active" onclick="switchTab('student')">Search by Student ID</button>
+                <button class="tab-btn" onclick="switchTab('subject')">Search by Subject</button>
+            </div>
+
+            <div id="student-search" class="search-content active">
+                <div class="search-box">
+                    <input type="text" id="studentIdInput" placeholder="Enter Student ID (e.g., 101)">
+                    <button onclick="searchStudent()">Search Student</button>
+                </div>
+            </div>
+
+            <div id="subject-search" class="search-content">
+                <div class="search-box">
+                    <input type="text" id="subjectInput" placeholder="Enter Subject (DBMS, DSA, OS, BSBS, DM, COA, PDS)">
+                    <button onclick="searchSubject()">Search Subject</button>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">Loading...</div>
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+
+        <div class="result-section" id="resultSection"></div>
+    </div>
+
+    <script>
+        // API Configuration - PASTE YOUR CREDENTIALS HERE
+        const API_KEY = "AIzaSyC2NlOTyvydLgtwPVfnbb86gZDQbvSwPac";
+        const SHEET_ID = "19Poh76ODorxZSKiTLg6KyigOl8IiCVtaBnIAqbxMJLM";
+        const SHEET_NAME = "Sheet1";
+
+        // Subject list
+        const SUBJECTS = ["DBMS", "DSA", "OS", "BSBS", "DM", "COA", "PDS"];
+
+        // Switch between tabs
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.search-content').forEach(content => content.classList.remove('active'));
+            
+            if (tab === 'student') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('student-search').classList.add('active');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('subject-search').classList.add('active');
+            }
+            
+            hideResult();
+        }
+
+        // Calculate grade and grade point from marks
+        function calculateGrade(marks) {
+            if (marks >= 90) return { result: 'PASS', grade: 'O', gp: 10 };
+            if (marks >= 80) return { result: 'PASS', grade: 'A+', gp: 9 };
+            if (marks >= 70) return { result: 'PASS', grade: 'A', gp: 8 };
+            if (marks >= 60) return { result: 'PASS', grade: 'B+', gp: 7 };
+            if (marks >= 50) return { result: 'PASS', grade: 'B', gp: 6 };
+            return { result: 'FAIL', grade: 'F', gp: 0 };
+        }
+
+        // Show loading
+        function showLoading() {
+            document.getElementById('loading').classList.add('show');
+            hideError();
+            hideResult();
+        }
+
+        // Hide loading
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        // Show error
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            hideLoading();
+        }
+
+        // Hide error
+        function hideError() {
+            document.getElementById('errorMessage').classList.remove('show');
+        }
+
+        // Show result
+        function showResult() {
+            document.getElementById('resultSection').classList.add('show');
+        }
+
+        // Hide result
+        function hideResult() {
+            document.getElementById('resultSection').classList.remove('show');
+        }
+
+        // Fetch data from Google Sheets
+        async function fetchSheetData() {
+            const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${SHEET_NAME}?key=${API_KEY}`;
+            
+            try {
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data. Check API Key and Sheet ID.');
+                }
+                const data = await response.json();
+                return data.values;
+            } catch (error) {
+                throw new Error(error.message);
+            }
+        }
+
+        // Search student by ID
+        async function searchStudent() {
+            const studentId = document.getElementById('studentIdInput').value.trim();
+            
+            if (!studentId) {
+                showError('Please enter a Student ID');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const data = await fetchSheetData();
+                
+                if (!data || data.length < 2) {
+                    showError('No data found in the sheet');
+                    return;
+                }
+
+                // Find student row
+                const headers = data[0];
+                const studentRow = data.slice(1).find(row => row[0] === studentId);
+
+                if (!studentRow) {
+                    showError('Student ID not found');
+                    return;
+                }
+
+                // Extract student data
+                const studentData = {
+                    id: studentRow[0],
+                    name: studentRow[1],
+                    semester: studentRow[9] || 'N/A'
+                };
+
+                // Extract subject marks (columns 2-8: DBMS, DSA, OS, BSBS, DM, COA, PDS)
+                const subjectMarks = SUBJECTS.map((subject, index) => {
+                    const marks = parseInt(studentRow[index + 2]) || 0;
+                    const gradeInfo = calculateGrade(marks);
+                    return {
+                        subject: subject,
+                        marks: marks,
+                        result: gradeInfo.result,
+                        grade: gradeInfo.grade,
+                        gp: gradeInfo.gp
+                    };
+                });
+
+                // Calculate GPA and CGPA
+                const totalGP = subjectMarks.reduce((sum, item) => sum + item.gp, 0);
+                const gpa = (totalGP / SUBJECTS.length).toFixed(2);
+                const cgpa = gpa; // Single semester
+
+                displayStudentResult(studentData, subjectMarks, gpa, cgpa);
+                hideLoading();
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        // Display student result
+        function displayStudentResult(student, subjects, gpa, cgpa) {
+            const resultSection = document.getElementById('resultSection');
+            
+            let tableRows = '';
+            subjects.forEach(item => {
+                const resultClass = item.result === 'PASS' ? 'pass' : 'fail';
+                tableRows += `
+                    <tr>
+                        <td>${item.subject}</td>
+                        <td>${item.marks}</td>
+                        <td class="${resultClass}">${item.result}</td>
+                        <td>${item.grade}</td>
+                        <td>${item.gp}</td>
+                    </tr>
+                `;
+            });
+
+            resultSection.innerHTML = `
+                <div class="student-info">
+                    <h2>Student Information</h2>
+                    <p><strong>Name:</strong> ${student.name}</p>
+                    <p><strong>Student ID:</strong> ${student.id}</p>
+                    <p><strong>Semester:</strong> ${student.semester}</p>
+                </div>
+
+                <h2 style="color: #667eea; margin-bottom: 15px;">Result Details</h2>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Marks</th>
+                            <th>Result</th>
+                            <th>Grade</th>
+                            <th>GP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+
+                <div class="gpa-section">
+                    <div class="gpa-card">
+                        <h3>GPA</h3>
+                        <div class="value">${gpa}</div>
+                    </div>
+                    <div class="gpa-card">
+                        <h3>CGPA</h3>
+                        <div class="value">${cgpa}</div>
+                    </div>
+                </div>
+            `;
+
+            showResult();
+        }
+
+        // Search by subject
+        async function searchSubject() {
+            const subjectName = document.getElementById('subjectInput').value.trim().toUpperCase();
+            
+            if (!subjectName) {
+                showError('Please enter a Subject name');
+                return;
+            }
+
+            if (!SUBJECTS.includes(subjectName)) {
+                showError('Invalid subject. Please enter: DBMS, DSA, OS, BSBS, DM, COA, PDS');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const data = await fetchSheetData();
+                
+                if (!data || data.length < 2) {
+                    showError('No data found in the sheet');
+                    return;
+                }
+
+                const headers = data[0];
+                const subjectIndex = SUBJECTS.indexOf(subjectName) + 2; // +2 because columns start from index 2
+
+                // Process all students
+                const students = data.slice(1).map(row => {
+                    const marks = parseInt(row[subjectIndex]) || 0;
+                    const gradeInfo = calculateGrade(marks);
+                    return {
+                        id: row[0],
+                        name: row[1],
+                        marks: marks,
+                        result: gradeInfo.result,
+                        grade: gradeInfo.grade,
+                        gp: gradeInfo.gp,
+                        semester: row[9] || 'N/A'
+                    };
+                });
+
+                displaySubjectResult(subjectName, students);
+                hideLoading();
+
+            } catch (error) {
+                showError(error.message);
+            }
+        }
+
+        // Display subject result
+        function displaySubjectResult(subject, students) {
+            const resultSection = document.getElementById('resultSection');
+            
+            let tableRows = '';
+            students.forEach(student => {
+                const resultClass = student.result === 'PASS' ? 'pass' : 'fail';
+                tableRows += `
+                    <tr>
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.marks}</td>
+                        <td class="${resultClass}">${student.result}</td>
+                        <td>${student.grade}</td>
+                        <td>${student.gp}</td>
+                        <td>${student.semester}</td>
+                    </tr>
+                `;
+            });
+
+            resultSection.innerHTML = `
+                <h2 style="color: #667eea; margin-bottom: 15px;">Subject: ${subject}</h2>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Marks</th>
+                            <th>Result</th>
+                            <th>Grade</th>
+                            <th>GP</th>
+                            <th>Semester</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+            `;
+
+            showResult();
+        }
+
+        // Allow Enter key to search
+        document.getElementById('studentIdInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchStudent();
+        });
+
+        document.getElementById('subjectInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') searchSubject();
+        });
+    </script>
+</body>
+</html>
